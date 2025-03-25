@@ -1,251 +1,204 @@
-# AI Dungeon Generator Wiki
+# PlaceholderAPI Integration
 
 ## Overview
 
-AI Dungeon Generator is an advanced Minecraft plugin that uses AI algorithms to create unique, procedurally-generated dungeons throughout your Minecraft world. Each dungeon is intelligently designed with theme-appropriate structures, monsters, traps, and quests.
+AI Dungeon Generator provides full integration with PlaceholderAPI, allowing you to display dungeon information, quest progress, and player statistics in other plugins like scoreboards, holograms, GUIs, and more.
 
-## Features
+## Available Placeholders
 
-- **AI-Generated Dungeons**: Unique dungeons created using cellular automata, Markov chains, and genetic algorithms
-- **Biome Integration**: Dungeons themed according to the biome they're generated in
-- **Trap System**: Various trap types with unique mechanics to challenge players
-- **Monster System**: Custom mobs with special equipment and abilities, including boss monsters
-- **Quest System**: Dynamic quest assignments when entering dungeons with rewards for completion
-- **Asynchronous Generation**: Server-friendly design that generates dungeons without lag
-- **Exploration & Discovery**: Compass system and adventure mechanics for finding dungeons
+### General Statistics
+
+- `%aidungeon_total_dungeons%` - Total number of generated dungeons across all worlds
+
+### Player-Specific Information
+
+- `%aidungeon_player_completed_dungeons%` - Number of dungeons the player has completed
+- `%aidungeon_player_active_quests%` - Number of active quests the player has
+- `%aidungeon_player_completed_quests%` - Number of completed quests the player has
+
+### Nearest Dungeon Information
+
+- `%aidungeon_nearest_dungeon_distance%` - Distance to the nearest dungeon
+- `%aidungeon_nearest_dungeon_coords%` - Coordinates of the nearest dungeon (x,y,z format)
+- `%aidungeon_nearest_dungeon_x%` - X coordinate of the nearest dungeon
+- `%aidungeon_nearest_dungeon_y%` - Y coordinate of the nearest dungeon entrance
+- `%aidungeon_nearest_dungeon_z%` - Z coordinate of the nearest dungeon
+- `%aidungeon_nearest_dungeon_world%` - World name of the nearest dungeon
+- `%aidungeon_nearest_dungeon_biome%` - Biome type of the nearest dungeon
+- `%aidungeon_nearest_dungeon_theme%` - Theme of the nearest dungeon
+
+### Quest Information
+
+Access information about a player's quests by index (1-based):
+- `%aidungeon_quest_1_name%` - Name of the player's first quest
+- `%aidungeon_quest_1_description%` - Description of the first quest
+- `%aidungeon_quest_1_type%` - Type of the first quest (KILL, COLLECT, EXPLORE)
+- `%aidungeon_quest_1_progress%` - Progress of the first quest (e.g., "2/5")
+- `%aidungeon_quest_1_percentage%` - Completion percentage of the first quest
+- `%aidungeon_quest_1_completed%` - Whether the quest is completed (Yes/No)
+- `%aidungeon_quest_1_dungeon%` - Dungeon ID associated with the quest
+
+### Dungeon Information
+
+Access information about generated dungeons by index (1-based):
+- `%aidungeon_dungeon_1_world%` - World name of the first dungeon
+- `%aidungeon_dungeon_1_biome%` - Biome type of the first dungeon
+- `%aidungeon_dungeon_1_x%` - X coordinate of the first dungeon
+- `%aidungeon_dungeon_1_y%` - Y coordinate of the first dungeon entrance
+- `%aidungeon_dungeon_1_z%` - Z coordinate of the first dungeon
+- `%aidungeon_dungeon_1_coords%` - Coordinates of the first dungeon (x,y,z format)
+- `%aidungeon_dungeon_1_theme%` - Theme of the first dungeon
+- `%aidungeon_dungeon_1_age%` - Age of the dungeon in days
+- `%aidungeon_dungeon_1_discoverer%` - Name of the player who discovered the dungeon
+
+## Usage Examples
+
+### Scoreboard Display
+
+Create a scoreboard that shows nearby dungeons and quest progress:
+
+```yaml
+# In your scoreboard plugin configuration
+scoreboard:
+  title: "&6&lDungeon Explorer"
+  lines:
+    - "&7&m----------------"
+    - "&eNearest Dungeon:"
+    - "  &fLocation: &a%aidungeon_nearest_dungeon_coords%"
+    - "  &fDistance: &a%aidungeon_nearest_dungeon_distance% blocks"
+    - "  &fTheme: &a%aidungeon_nearest_dungeon_theme%"
+    - "&eQuests:"
+    - "  &f%aidungeon_quest_1_name%: &a%aidungeon_quest_1_progress%"
+    - "  &f%aidungeon_quest_2_name%: &a%aidungeon_quest_2_progress%"
+    - "&7&m----------------"
+    - "&fTotal Dungeons: &a%aidungeon_player_completed_dungeons%/%aidungeon_total_dungeons%"
+```
+
+### Holographic Displays
+
+Create floating text above dungeon entrances:
+
+```yaml
+# In your hologram plugin configuration
+holograms:
+  dungeon_marker:
+    location: "%aidungeon_dungeon_1_world%,%aidungeon_dungeon_1_x%,%aidungeon_dungeon_1_y%+3,%aidungeon_dungeon_1_z%"
+    lines:
+      - "&6✧ &l%aidungeon_dungeon_1_theme% Dungeon &6✧"
+      - "&eDiscover the secrets within!"
+      - "&7Discovered by: &f%aidungeon_dungeon_1_discoverer%"
+```
+
+### GUI Menus
+
+Create clickable dungeon teleport menus:
+
+```yaml
+# In your GUI plugin configuration
+menus:
+  dungeons:
+    title: "Dungeon Teleporter"
+    size: 27
+    items:
+      dungeon1:
+        slot: 10
+        material: COMPASS
+        name: "&6%aidungeon_dungeon_1_theme% Dungeon"
+        lore:
+          - "&7Location: &f%aidungeon_dungeon_1_coords%"
+          - "&7Biome: &f%aidungeon_dungeon_1_biome%"
+          - "&7Age: &f%aidungeon_dungeon_1_age% days"
+          - "&eClick to teleport!"
+        command: "tp %player% %aidungeon_dungeon_1_coords%"
+```
+
+### Custom Signs
+
+Create informational signs about dungeons:
+
+```
+[Dungeon]
+Nearest: %aidungeon_nearest_dungeon_theme%
+Distance: %aidungeon_nearest_dungeon_distance%
+/aidungeon info
+```
+
+## NPC Integration
+
+If you're using Citizens or another NPC plugin, you can create quest-giving NPCs that reference dungeon information:
+
+```yaml
+# Example NPC dialogue configuration
+npcs:
+  dungeon_master:
+    greeting: "Greetings, adventurer! There are %aidungeon_total_dungeons% dungeons awaiting discovery."
+    dialogue:
+      - "The nearest dungeon is a %aidungeon_nearest_dungeon_theme% dungeon, located %aidungeon_nearest_dungeon_distance% blocks away."
+      - "You have completed %aidungeon_player_completed_dungeons% dungeons so far. Well done!"
+    quests:
+      - condition: "%aidungeon_nearest_dungeon_theme% == PYRAMID"
+        text: "I have heard rumors of ancient artifacts in the nearby pyramid dungeon. Find them for me!"
+```
+
+## Waypoint Systems
+
+Many waypoint plugins support PlaceholderAPI, allowing you to automatically create waypoints to dungeons:
+
+```yaml
+# Example waypoint configuration
+auto_waypoints:
+  dungeons:
+    - name: "Dungeon: %aidungeon_nearest_dungeon_theme%"
+      world: "%aidungeon_nearest_dungeon_world%"
+      x: "%aidungeon_nearest_dungeon_x%"
+      y: "%aidungeon_nearest_dungeon_y%"
+      z: "%aidungeon_nearest_dungeon_z%"
+      color: BLUE
+      visible_distance: 200
+```
+
+## Custom Commands
+
+Use placeholders in custom command plugins:
+
+```yaml
+# Custom command configuration
+commands:
+  dungeon:
+    aliases: [dung, dg]
+    permission: aidungeon.player
+    execute:
+      - "tell: &6Nearest dungeon is a &e%aidungeon_nearest_dungeon_theme% Dungeon"
+      - "tell: &6Located at: &e%aidungeon_nearest_dungeon_coords%"
+      - "tell: &6Distance: &e%aidungeon_nearest_dungeon_distance% blocks"
+```
 
 ## Installation
 
-1. Download the latest release from the [[releases page](https://github.com/Ubivis/UbiDungeon/releases)]
-2. Place the JAR file in your server's `plugins` folder
-3. Restart your server
-4. Edit the configuration in `plugins/AIDungeonGenerator/config.yml` as desired
-5. Use `/aidungeon reload` to apply changes
-
-## Permissions
-
-- `aidungeon.admin`: Access to administrative commands
-- `aidungeon.discover`: Ability to discover dungeons (default: true)
-- `aidungeon.quest`: Access to quest commands (default: true)
-
-## Commands
-
-### Dungeon Commands
-- `/aidungeon` or `/aid` - Shows help information
-- `/aidungeon generate` - Manually generate a dungeon at your location
-- `/aidungeon info` - Show information about nearby dungeons
-- `/aidungeon list` - List all generated dungeons
-- `/aidungeon tp <id>` - Teleport to a dungeon by ID
-- `/aidungeon reload` - Reload the plugin configuration
-
-### Quest Commands
-- `/quests` or `/quest` - Shows your active quests
-- `/quests claim <id>` - Claim rewards for a completed quest
-- `/quests abandon <id>` - Abandon a quest
-- `/quests reload` - Reload the quest system (admin only)
-
-## Dungeon Generation
-
-Dungeons are generated using a combination of AI techniques:
-
-1. **Cellular Automata**: Creates natural-looking room layouts
-2. **Markov Chain**: Ensures coherent theme transitions and room placement
-3. **Genetic Algorithm**: Optimizes layouts for playability, aesthetics, and challenge
-
-Each dungeon is automatically generated when a player enters a new biome area, with a configurable minimum distance between dungeons. Dungeons contain:
-
-- Theme-appropriate architecture and decorations
-- Special rooms (treasure chambers, boss rooms, trap rooms)
-- Unique monster spawners with custom equipment
-- Various traps and challenges
-- Quest-related items and markers
-
-## Trap System
-
-The trap system adds danger and excitement to dungeons with eight trap types:
-
-1. **Arrow Traps**: Fire arrows at players, dealing damage
-2. **Pit Traps**: Floor collapses, dropping players into a dangerous pit
-3. **Lava Traps**: Temporarily flood an area with lava
-4. **Poison Gas**: Apply poison and nausea effects to nearby players
-5. **Cave-In**: Ceiling collapses, dropping blocks on players
-6. **Flame Jets**: Shoot fire, setting players ablaze
-7. **Teleporter**: Randomly teleport players to another part of the dungeon
-8. **Freezing**: Creates ice and applies slowness effects
-
-Traps can be triggered by pressure plates, tripwires, buttons, or randomly while walking on certain blocks.
-
-## Monster System
-
-Dungeons feature custom monsters with:
-
-- Theme-appropriate mob types
-- Special equipment and weapons
-- Elite monsters with enhanced abilities (20% stronger)
-- Dungeon bosses with special drops
-
-The plugin balances the challenge based on dungeon theme and difficulty settings.
-
-## Quest System
-
-The quest system provides goals and rewards for dungeon exploration:
-
-### Quest Types
-1. **Kill Quests**: Defeat specific monsters or the dungeon boss
-2. **Collection Quests**: Find special items throughout the dungeon
-3. **Exploration Quests**: Discover hidden locations within the dungeon
-
-### Quest Mechanics
-- Quests are automatically assigned when entering a dungeon
-- Progress is tracked persistently
-- Completed quests provide rewards (items, experience, effects)
-- Players can manage quests with the `/quests` command
-
-## Configuration
-
-The plugin is highly configurable through the `config.yml` file. Key configuration sections include:
-
-### General Settings
-```yaml
-settings:
-  debug-mode: false
-  dungeon-per-biome: true
-  min-distance-between-dungeons: 1000
-  world-blacklist:
-    - world_nether
-    - world_the_end
-```
-
-### Generation Settings
-```yaml
-generation:
-  async:
-    enabled: true
-    tasks-per-tick: 2
-    max-concurrent-generations: 3
-  algorithm:
-    room-size: 
-      min: 5
-      max: 15
-    # other algorithm settings...
-```
-
-### Biome Theme Mappings
-```yaml
-biome-themes:
-  DESERT: "PYRAMID"
-  FOREST: "RUINS"
-  MOUNTAINS: "DWARVEN_HALLS"
-  # other biome mappings...
-```
-
-### Dungeon Themes
-```yaml
-themes:
-  PYRAMID:
-    primary-blocks:
-      - SANDSTONE
-      - SMOOTH_SANDSTONE
-      # other blocks...
-    # other theme settings...
-  
-  RUINS:
-    # theme definition...
-```
-
-### Trap Settings
-```yaml
-traps:
-  enabled: true
-  cooldown: 60
-  difficulty: 
-    easy: 0.3
-    normal: 1.0
-    hard: 1.5
-  # trap type settings...
-```
-
-### Mob Settings
-```yaml
-mobs:
-  enabled: true
-  difficulty-multiplier: 1.0
-  elite:
-    chance: 0.1
-    health-multiplier: 2.0
-    # other elite settings...
-```
-
-### Quest Settings
-```yaml
-quests:
-  enabled: true
-  max_quests_per_player: 5
-  show_claimed: false
-  
-  # Quest Templates
-  templates:
-    boss_slayer:
-      name: Boss Slayer
-      description: Defeat the dungeon boss to claim your reward
-      # other template settings...
-    
-    # other templates...
-```
-
-## Developer API
-
-The plugin provides an API for other plugins to interact with:
-
-```java
-// Get plugin instance
-AIDungeonGenerator plugin = (AIDungeonGenerator) Bukkit.getPluginManager().getPlugin("AIDungeonGenerator");
-
-// Access dungeon manager
-DungeonManager dungeonManager = plugin.getDungeonManager();
-
-// Get quests for a player
-QuestSystem questSystem = plugin.getQuestSystem();
-List<Quest> playerQuests = questSystem.getPlayerQuests(player.getUniqueId());
-```
-
-## Technical Details
-
-### Project Structure
-- **Algorithms**: Cellular automata, Markov chains, genetic optimization
-- **Dungeon Management**: Storage, tracking, and world integration
-- **Trap System**: Trigger detection and effect application
-- **Monster System**: Custom mob spawning and equipment
-- **Quest System**: Quest assignment, progress tracking, and rewards
-
-### Performance Considerations
-- Asynchronous generation to prevent server lag
-- Chunk-based processing for large dungeons
-- Caching of generated structures
-- Configurable limits on concurrent generations
+1. Make sure PlaceholderAPI is installed on your server
+2. The AI Dungeon Generator plugin will automatically register its placeholders
 
 ## Troubleshooting
 
-### Common Issues
-1. **Dungeons Not Generating**: Check world blacklist and distance settings
-2. **Server Lag**: Lower concurrent generation limit or disable async
-3. **Monsters Not Spawning**: Check mob settings and enabled status
-4. **Quests Not Working**: Ensure quest system is enabled in config
+If placeholders aren't working:
 
-### Error Reporting
-If you encounter bugs, please report them on the [[GitHub issues page](https://github.com/Ubivis/UbiDungeon/issues)] with:
-1. Full server log
-2. Plugin configuration
-3. Steps to reproduce the issue
+1. Ensure PlaceholderAPI is properly installed
+2. Run `/papi reload` to reload all expansions
+3. Check if AI Dungeon Generator is listed in `/papi list`
+4. Verify that you're using the correct placeholder format
+5. Check console for any error messages
 
-## Future Plans
+## Developer API
 
-Planned features for future updates:
-1. Multi-level dungeons with connecting floors
-2. Dungeon progression system with escalating difficulty
-3. Custom loot tables and artifacts
-4. Integration with other plugins like MCMMO and Towny
+If you're a developer wanting to use these placeholders in your own plugin:
 
-## Credits
+```java
+// Get parsed placeholders
+String parsedPlaceholder = PlaceholderAPI.setPlaceholders(player, "%aidungeon_nearest_dungeon_coords%");
 
-Developed by UbivisMedia using AI algorithms for procedural generation.
+// Check for conditions
+if (PlaceholderAPI.setPlaceholders(player, "%aidungeon_player_completed_dungeons%").equals("5")) {
+    // Player has completed 5 dungeons
+    giveReward(player);
+}
+```
