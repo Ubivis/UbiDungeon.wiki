@@ -16,7 +16,7 @@ AI Dungeon Generator is an advanced Minecraft plugin that uses AI algorithms to 
 
 ## Installation
 
-1. Download the latest release from the [[releases page](https://github.com/Ubivis/UbiDungeon/releases)](#)
+1. Download the latest release from the [[releases page](https://github.com/Ubivis/UbiDungeon/releases)]
 2. Place the JAR file in your server's `plugins` folder
 3. Restart your server
 4. Edit the configuration in `plugins/AIDungeonGenerator/config.yml` as desired
