@@ -16,7 +16,7 @@ AI Dungeon Generator is an advanced Minecraft plugin that uses AI algorithms to 
 
 ## Installation
 
-1. Download the latest release from the [[releases page](https://claude.ai/chat/4c0efa5c-b9bd-4f71-9512-ea6092cbba73#)](#)
+1. Download the latest release from the [[releases page](https://github.com/Ubivis/UbiDungeon/releases)](#)
 2. Place the JAR file in your server's `plugins` folder
 3. Restart your server
 4. Edit the configuration in `plugins/AIDungeonGenerator/config.yml` as desired
@@ -233,7 +233,7 @@ List<Quest> playerQuests = questSystem.getPlayerQuests(player.getUniqueId());
 4. **Quests Not Working**: Ensure quest system is enabled in config
 
 ### Error Reporting
-If you encounter bugs, please report them on the [[GitHub issues page](https://claude.ai/chat/4c0efa5c-b9bd-4f71-9512-ea6092cbba73#)](#) with:
+If you encounter bugs, please report them on the [[GitHub issues page](https://github.com/Ubivis/UbiDungeon/issues)] with:
 1. Full server log
 2. Plugin configuration
 3. Steps to reproduce the issue
